@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vDot",
+  "version": "1.0.0",
+  "identifier": "com.vdot.videoeditor",
+  "build": {
+    "beforeDevCommand": "npm run renderer:prepare && npm run dev -- --host 127.0.0.1 --port 3000 --strictPort",
+    "devUrl": "http://127.0.0.1:3000",
+    "beforeBuildCommand": "npm run renderer:prepare && npm run notices && npm run build",
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$DOCUMENT/vDot/Projects/**/*"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/vDot.ico"],
+    "resources": {
+      "render-engine/target/release/vdot-renderer.exe": "renderer/vdot-renderer.exe",
+      "runtime/gstreamer/": "gstreamer/",
+      "runtime/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "languages": ["English"]
+      }
+    }
+  }
+}
