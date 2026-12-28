@@ -1,0 +1,317 @@
+/* Colours and shapes of the whole app, shared by the editor and the project manager. */
+
+/* The one distance between editor panels and around them. */
+:root {
+    --gutter: 10px;
+}
+/* On body, because that is where the layout setting changes the radius. */
+body {
+    --panel-radius: var(--border-radius-xs);
+    --border: var(--panel-border);
+}
+
+:root {
+    /* Warm dark theme matching onboarding design */
+    --bg: #1E1A18;
+    --surface: #1E1A18;
+    --panel: #2A2320;
+    --panel-2: #221E1C;
+    --panel-border: #3D3330;
+    --stroke: #352D2A;
+    --text: #F2E0D8;
+    --muted: #B8A59E;
+    --accent: #D4875A;
+    --accent-2: #E0A37A;
+    --green: #78D7BD;
+    --blue: #D4875A;
+    --warning: #F0C27B;
+    --danger: #F08C8C;
+    --shadow-lg:
+        0 24px 40px rgba(26, 22, 20, 0.5), 0 8px 18px rgba(26, 22, 20, 0.4);
+    --shadow-sm:
+        0 1px 0 rgba(242, 224, 216, 0.03) inset,
+        0 -1px 0 rgba(0, 0, 0, 0.35) inset;
+    --blue-glow: 0 0 12px rgba(212, 135, 90, 0.5);
+    color-scheme: dark;
+
+    /* Fields, controls and the timeline */
+    --field: #211d1b;
+    --field-hover: #2a2421;
+    --hover: rgba(255, 255, 255, 0.08);
+    --on-accent: #241710;
+    --timeline: #211d1b;
+    --timeline-header: #28221f;
+    --timeline-lane: #1c1918;
+    --timeline-grid: rgba(91, 70, 59, 0.34);
+    --timeline-label: #ac988c;
+    --control: #332a26;
+    --clip-video: #654536;
+    --clip-video-selected: #986b53;
+    --clip-title: #bd805e;
+    --clip-strip: #3a2a24;
+    --clip-outline: #ffab76;
+    --clip-audio: #293e50;
+    --clip-audio-selected: #35566c;
+    --clip-audio-text: #d8e6f0;
+    --audio-icon: #9dc5e4;
+    --in-text: #a9e7d5;
+    --out-text: #b7d4ff;
+    --effect-text: #c4a0ff;
+    --linked-text: #8edbc5;
+    --delete-text: #e8b3a9;
+
+    /* Layout variables - Default: Rounded */
+    --border-radius: 18px;
+    --border-radius-sm: 12px;
+    --border-radius-lg: 24px;
+    --border-radius-md: 16px;
+    --border-radius-xs: 10px;
+}
+
+/* Light theme: warm and calm rather than white. Text keeps a contrast of at least 4.5 on every surface. */
+body[data-theme="light"] {
+    color-scheme: light;
+    --bg: #D6C6BB;
+    --surface: #E2D5CC;
+    --panel: #E7DBD3;
+    --panel-2: #DED0C6;
+    --panel-border: #BDA89B;
+    --stroke: #C9B6AA;
+    --text: #2B201B;
+    --muted: #5B4A41;
+    --accent: #A85A2C;
+    --accent-2: #803D13;
+    --green: #1D9670;
+    --blue: #A85A2C;
+    --warning: #8A5600;
+    --danger: #AE322D;
+    --field: #D9CABF;
+    --field-hover: #D2C1B5;
+    --hover: rgba(70, 42, 26, 0.1);
+    --on-accent: #FFF7F1;
+    --timeline: #D9CABF;
+    --timeline-header: #E0D2C9;
+    --timeline-lane: #CFBFB3;
+    --timeline-grid: rgba(98, 70, 54, 0.22);
+    --timeline-label: #5B4A41;
+    --control: #D3C2B6;
+    --clip-video: #C99F83;
+    --clip-video-selected: #D9B094;
+    --clip-title: #B97E5C;
+    --clip-strip: #C99F83;
+    --clip-outline: #9A4517;
+    --clip-audio: #A3BCCD;
+    --clip-audio-selected: #B9CFDD;
+    --clip-audio-text: #182C3B;
+    --audio-icon: #2F5F80;
+    --in-text: #0B5F49;
+    --out-text: #24528F;
+    --effect-text: #5E3794;
+    --linked-text: #0B5F49;
+    --delete-text: #96322A;
+    --shadow-lg:
+        0 24px 40px rgba(26, 22, 20, 0.16), 0 8px 18px rgba(26, 22, 20, 0.1);
+    --shadow-sm: none;
+    --blue-glow: 0 0 12px rgba(168, 90, 44, 0.35);
+}
+
+/* Colorblind: Protanopia (Red-Blind) */
+body[data-colorblind="protanopia"] {
+    --accent: #4a90d9;
+    --accent-2: #6ba8e6;
+    --green: #d4a017;
+    --blue: #4a90d9;
+    --warning: #e6a800;
+    --danger: #0072b2;
+    --blue-glow: 0 0 12px rgba(74, 144, 217, 0.6);
+}
+
+/* Colorblind: Deuteranopia (Green-Blind) */
+body[data-colorblind="deuteranopia"] {
+    --accent: #648fff;
+    --accent-2: #85a8ff;
+    --green: #dc267f;
+    --blue: #648fff;
+    --warning: #ffb000;
+    --danger: #fe6100;
+    --blue-glow: 0 0 12px rgba(100, 143, 255, 0.6);
+}
+
+/* Colorblind: Tritanopia (Blue-Blind) */
+body[data-colorblind="tritanopia"] {
+    --accent: #d55e00;
+    --accent-2: #e07830;
+    --green: #009e73;
+    --blue: #d55e00;
+    --warning: #f0e442;
+    --danger: #cc79a7;
+    --blue-glow: 0 0 12px rgba(213, 94, 0, 0.6);
+}
+
+/* Their colours are bright, also in the light theme. */
+body[data-colorblind]:not([data-colorblind="none"]) {
+    --on-accent: #1c1411;
+}
+body[data-theme="light"][data-colorblind]:not([data-colorblind="none"]) {
+    --accent-2: color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+/* Layout: Sharp (no roundness) */
+body[data-layout="sharp"] {
+    --border-radius: 0px;
+    --border-radius-sm: 0px;
+    --border-radius-lg: 0px;
+    --border-radius-md: 0px;
+    --border-radius-xs: 0px;
+}
+
+/* Layout: Compact (smaller radius) */
+body[data-layout="compact"] {
+    --border-radius: 10px;
+    --border-radius-sm: 6px;
+    --border-radius-lg: 14px;
+    --border-radius-md: 8px;
+    --border-radius-xs: 4px;
+}
+
+/* ===== Title bar of every page ===== */
+.menubar {
+    position: relative;
+    z-index: 2;
+    height: 40px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 0 18px;
+    background: var(--bg);
+    -webkit-app-region: drag;
+}
+.menubar button {
+    -webkit-app-region: no-drag;
+}
+/* The name ends in the dot it is named after. */
+.wordmark {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    user-select: none;
+}
+.wordmark::after {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-left: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: "";
+    pointer-events: none;
+}
+.support-button {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid var(--panel-border);
+    border-radius: 13px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.support-button:hover {
+    border-color: var(--accent);
+}
+.support-button svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.window-controls {
+    align-self: stretch;
+    display: flex;
+    margin-left: 6px;
+}
+.window-controls button {
+    width: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+.window-controls button:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+.window-controls .is-close:hover {
+    background: #c4362f;
+    color: #fff;
+}
+.window-controls button:focus-visible {
+    outline-offset: -3px;
+}
+.window-controls svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linecap: butt;
+    overflow: visible;
+}
+
+/* Checkboxes are switches: a dot on a line. */
+input[type="checkbox"].switch,
+.setting input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    width: 34px;
+    height: 14px;
+    flex: 0 0 auto;
+    margin: 0;
+    background: linear-gradient(var(--panel-border), var(--panel-border)) center / 100% 2px no-repeat;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+input[type="checkbox"].switch::before,
+.setting input[type="checkbox"]::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    background: var(--panel);
+    content: "";
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+input[type="checkbox"].switch:checked,
+.setting input[type="checkbox"]:checked {
+    background-image: linear-gradient(var(--accent), var(--accent));
+}
+input[type="checkbox"].switch:checked::before,
+.setting input[type="checkbox"]:checked::before {
+    transform: translateX(20px);
+    border-color: var(--accent);
+    background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+    input[type="checkbox"].switch::before,
+    .setting input[type="checkbox"]::before {
+        transition: none;
+    }
+}

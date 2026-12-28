@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>vDot - Projects</title>
+        <link rel="stylesheet" href="./theme.css" />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                user-select: none;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            html {
+                background: var(--bg);
+            }
+            body {
+                overflow: hidden;
+                color: var(--text);
+                background: var(--bg);
+                font-family: "Inter", "Segoe UI", sans-serif;
+                font-size: 13px;
+            }
+            /* For the parts Windows draws itself, such as sliders and open lists. */
+            [data-theme="dark"] {
+                color-scheme: dark;
+            }
+            .app {
+                height: calc(100vh / var(--ui-scale, 1));
+                display: flex;
+                flex-direction: column;
+                zoom: var(--ui-scale, 1);
+            }
+            button,
+            input,
+            select {
+                color: inherit;
+                font: inherit;
+            }
+            button,
+            select {
+                cursor: pointer;
+            }
+            :focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 1px;
+            }
+            svg {
+                width: 16px;
+                height: 16px;
+                flex: 0 0 auto;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            /* ===== Title bar, as in the editor ===== */
+            .app-name {
+                flex: 1;
+            }
+            .icon-button {
+                width: 28px;
+                height: 28px;
+                display: grid;
+                place-items: center;
+                padding: 0;
+                color: var(--muted);
+                background: transparent;
+                border: 0;
+                border-radius: 6px;
+            }
+            .icon-button:hover {
+                color: var(--text);
+                background: var(--panel-border);
+            }
+
+            /* ===== Projects ===== */
+            .panel {
+                min-height: 0;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                margin: var(--gutter);
+                overflow: hidden;
+                background: var(--panel);
+                border: 1px solid var(--panel-border);
+                border-radius: var(--panel-radius);
+            }
+            .panel-header {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--panel-border);
+            }
+            .panel-header h1 {
+                margin-right: auto;
+                font-size: 14px;
+                font-weight: 650;
+            }
+            .button,
+            .field {
+                height: 34px;
+                padding: 0 12px;
+                background: var(--panel-2);
+                border: 1px solid var(--panel-border);
+                border-radius: min(var(--panel-radius), 6px);
+                font-size: 12px;
+            }
+            .button {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+            .button:hover,
+            .field:hover {
+                border-color: var(--accent);
+            }
+            .button.is-primary {
+                color: #241710;
+                background: var(--accent);
+                border-color: var(--accent);
+            }
+            [data-theme="light"] .button.is-primary {
+                color: #fff;
+            }
+            .button.is-danger {
+                color: #241010;
+                background: var(--danger);
+                border-color: var(--danger);
+            }
+            .button.is-primary:hover,
+            .button.is-danger:hover {
+                filter: brightness(1.08);
+            }
+            .search {
+                width: 240px;
+                min-width: 90px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                color: var(--muted);
+                cursor: text;
+            }
+            .search:focus-within {
+                border-color: var(--accent);
+            }
+            .search input {
+                width: 100%;
+                min-width: 0;
+                padding: 0;
+                color: var(--text);
+                background: transparent;
+                border: 0;
+                outline: 0;
+                user-select: text;
+            }
+            input::placeholder {
+                color: var(--muted);
+                opacity: 1;
+            }
+            select option {
+                color: var(--text);
+                background: var(--panel);
+            }
+            .projects {
+                min-height: 0;
+                flex: 1;
+                padding: 8px;
+                overflow-y: auto;
+                list-style: none;
+            }
+            .project {
+                position: relative;
+                display: flex;
+                align-items: center;
+                border-radius: min(var(--panel-radius), 6px);
+            }
+            .project:hover,
+            .project:focus-within {
+                background: var(--panel-2);
+            }
+            .project-open {
+                min-width: 0;
+                flex: 1;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px;
+                background: transparent;
+                border: 0;
+                border-radius: inherit;
+                text-align: left;
+            }
+            .project-open svg {
+                color: var(--accent);
+            }
+            .project-name {
+                min-width: 0;
+                flex: 1;
+                overflow: hidden;
+                font-weight: 600;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .project-length,
+            .project-date {
+                flex: 0 0 auto;
+                color: var(--muted);
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+                text-align: right;
+            }
+            .project-length {
+                width: 70px;
+            }
+            .project-date {
+                width: 140px;
+            }
+            .project .icon-button {
+                margin-right: 8px;
+                opacity: 0;
+            }
+            .project:hover .icon-button,
+            .project .icon-button:focus-visible {
+                opacity: 1;
+            }
+            .project .icon-button:hover {
+                color: var(--danger);
+            }
+            .empty {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 24px;
+                color: var(--muted);
+                font-size: 12px;
+                text-align: center;
+            }
+            .empty > svg {
+                width: 26px;
+                height: 26px;
+                margin-bottom: 6px;
+            }
+            .empty strong {
+                color: var(--text);
+                font-size: 14px;
+            }
+            .empty .button {
+                margin-top: 12px;
+            }
+
+            /* ===== Dialogs ===== */
+            dialog {
+                width: 420px;
+                max-width: calc(100% - 32px);
+                max-height: calc(100% - 48px);
+                margin: auto;
+                padding: 0;
+                overflow: hidden;
+                color: var(--text);
+                background: var(--panel);
+                border: 1px solid var(--panel-border);
+                border-radius: var(--panel-radius);
+                box-shadow: var(--shadow-lg);
+            }
+            dialog[open] {
+                display: flex;
+            }
+            dialog::backdrop {
+                background: rgba(0, 0, 0, 0.55);
+            }
+            dialog form {
+                min-width: 0;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            dialog h2 {
+                padding: 16px 18px 0;
+                font-size: 14px;
+                font-weight: 650;
+            }
+            .dialog-body {
+                min-height: 0;
+                padding: 12px 18px 4px;
+                overflow-y: auto;
+                line-height: 1.5;
+            }
+            .dialog-body p {
+                color: var(--muted);
+                overflow-wrap: anywhere;
+            }
+            .dialog-body > .field {
+                width: 100%;
+                user-select: text;
+            }
+            .dialog-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                padding: 14px 18px 16px;
+            }
+            .dialog-actions .is-left {
+                margin-right: auto;
+            }
+
+            /* ===== Settings ===== */
+            #settings {
+                width: 560px;
+            }
+            #settings h2 {
+                padding: 26px 30px 6px;
+                font-size: 21px;
+                font-weight: 500;
+                letter-spacing: -0.02em;
+            }
+            #settings .dialog-body {
+                padding: 0 22px 0 30px;
+                scrollbar-gutter: stable;
+            }
+            #settings .dialog-actions {
+                padding: 16px 30px 22px;
+            }
+            #settings h3 {
+                padding: 26px 0 6px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            #settings h3:first-child {
+                padding-top: 12px;
+            }
+            .setting {
+                min-height: 50px;
+                border-top: 1px solid var(--stroke);
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .setting > span:first-child {
+                flex: 1;
+            }
+            .setting small {
+                display: block;
+                color: var(--muted);
+                font-size: 11px;
+            }
+            .setting > .field,
+            .setting > .control {
+                width: 250px;
+                min-width: 0;
+                flex: 0 0 auto;
+            }
+            .control {
+                display: flex;
+                gap: 6px;
+            }
+            .control .field {
+                min-width: 0;
+                flex: 1;
+                text-overflow: ellipsis;
+            }
+            .control output {
+                width: 78px;
+                color: var(--muted);
+                font-size: 12px;
+                text-align: right;
+            }
+            /* As in the editor: fields are lines, buttons are words. */
+            #settings .field {
+                padding: 0 4px;
+                background: var(--panel);
+                border-width: 0 0 1px;
+                border-radius: 0;
+            }
+            #settings .button:not(.is-primary) {
+                padding: 0 4px;
+                color: var(--accent-2);
+                background: transparent;
+                border: 0;
+                font-weight: 500;
+            }
+            #settings .dialog-actions .button:not(.is-primary) {
+                margin-right: 14px;
+                padding: 0;
+                color: var(--muted);
+            }
+            #settings .dialog-actions .is-left:not(.is-primary) {
+                margin-right: auto;
+            }
+            #settings .button:not(.is-primary):hover {
+                color: var(--text);
+            }
+            #settings .is-primary {
+                padding: 0 20px;
+                border-radius: min(var(--panel-radius), 17px);
+            }
+            input[type="range"] {
+                height: 20px;
+                min-width: 0;
+                flex: 1;
+                margin: 0;
+                appearance: none;
+                background: none;
+                cursor: pointer;
+            }
+            input[type="range"]::-webkit-slider-runnable-track {
+                height: 4px;
+                border-radius: 2px;
+                background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--panel-border) var(--fill, 0%));
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                width: 12px;
+                height: 12px;
+                margin-top: -4px;
+                appearance: none;
+                background: var(--text);
+                border-radius: 50%;
+            }
+
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--panel-border);
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--accent);
+            }
+            @media (max-width: 720px) {
+                .search {
+                    width: 130px;
+                }
+                .project-length {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <script src="./appearance.js"></script>
+
+        <svg hidden>
+            <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+            <symbol id="icon-folder" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.2 10H20a2 2 0 0 1 1.9 2.5l-1.5 6a2 2 0 0 1-2 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.7.9l.8 1.2a2 2 0 0 0 1.7.9H18a2 2 0 0 1 2 2v2" /></symbol>
+            <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol>
+            <symbol id="icon-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 3v18M17 3v18M3 8h4M3 12h18M3 16h4M17 8h4M17 16h4" /></symbol>
+            <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /></symbol>
+            <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></symbol>
+            <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" /></symbol>
+            <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+        </svg>
+
+        <div class="app">
+            <header class="menubar">
+                <span class="wordmark app-name">vDot</span>
+                <button type="button" class="support-button" id="supportButton" title="Opens ko-fi.com/nathallia in your browser">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /></svg>
+                    Support on Ko-fi
+                </button>
+                <button class="icon-button" id="themeButton"><svg><use /></svg></button>
+                <button class="icon-button" id="settingsButton" title="Settings" aria-label="Settings"><svg><use href="#icon-settings" /></svg></button>
+                <div class="window-controls">
+                    <button type="button" id="minimizeWindow" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></button>
+                    <button type="button" id="maximizeWindow" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z" /></svg></button>
+                    <button type="button" class="is-close" id="closeWindow" title="Close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="m0 0 10 10M10 0 0 10" /></svg></button>
+                </div>
+            </header>
+
+            <main class="panel">
+                <div class="panel-header">
+                    <h1>Projects</h1>
+                    <label class="field search" id="searchField">
+                        <svg><use href="#icon-search" /></svg>
+                        <input type="search" id="search" placeholder="Search projects" aria-label="Search projects" />
+                    </label>
+                    <select class="field" id="sort" aria-label="Sort projects">
+                        <option value="recent">Recent</option>
+                        <option value="name">Name</option>
+                    </select>
+                    <button class="button" id="openButton"><svg><use href="#icon-folder" /></svg>Open File</button>
+                    <button class="button is-primary" id="newButton"><svg><use href="#icon-plus" /></svg>New Project</button>
+                </div>
+                <ul class="projects" id="projects" hidden></ul>
+                <div class="empty" id="empty" hidden>
+                    <svg><use href="#icon-film" /></svg>
+                    <strong id="emptyTitle"></strong>
+                    <span id="emptyText"></span>
+                </div>
+            </main>
+
+            <dialog id="create">
+                <form method="dialog">
+                    <h2>New project</h2>
+                    <div class="dialog-body">
+                        <input class="field" id="projectName" required maxlength="100" placeholder="Project name" aria-label="Project name" autocomplete="off" autofocus />
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="button" type="button" data-close>Cancel</button>
+                        <button class="button is-primary" value="ok">Create</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog id="message">
+                <form method="dialog">
+                    <h2 id="messageTitle"></h2>
+                    <div class="dialog-body"><p id="messageText"></p></div>
+                    <div class="dialog-actions">
+                        <button class="button" type="button" id="messageCancel" data-close>Cancel</button>
+                        <button class="button" id="messageOk" value="ok"></button>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog id="settings">
+                <form method="dialog">
+                    <h2>Settings</h2>
+                    <div class="dialog-body">
+                        <h3>Appearance</h3>
+                        <label class="setting">
+                            <span>Theme</span>
+                            <select class="field" name="theme">
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                            </select>
+                        </label>
+                        <label class="setting">
+                            <span>Corners</span>
+                            <select class="field" name="layout">
+                                <option value="rounded">Rounded</option>
+                                <option value="compact">Slightly rounded</option>
+                                <option value="sharp">Square</option>
+                            </select>
+                        </label>
+                        <label class="setting">
+                            <span>Interface size</span>
+                            <select class="field" name="uiScale" data-type="number">
+                                <option value="0.75">75%</option>
+                                <option value="0.85">85%</option>
+                                <option value="1">100%</option>
+                                <option value="1.15">115%</option>
+                                <option value="1.25">125%</option>
+                                <option value="1.5">150%</option>
+                            </select>
+                        </label>
+                        <label class="setting">
+                            <span>Color vision</span>
+                            <select class="field" name="colorblindMode">
+                                <option value="none">Normal</option>
+                                <option value="protanopia">Protanopia (red)</option>
+                                <option value="deuteranopia">Deuteranopia (green)</option>
+                                <option value="tritanopia">Tritanopia (blue)</option>
+                            </select>
+                        </label>
+
+                        <h3>Sound</h3>
+                        <label class="setting">
+                            <span>Output device</span>
+                            <select class="field" name="audioOutputDeviceId">
+                                <option value="">System default</option>
+                            </select>
+                        </label>
+
+                        <h3>Storage</h3>
+                        <div class="setting">
+                            <span>Projects folder</span>
+                            <div class="control">
+                                <input class="field" name="customProjectsPath" readonly placeholder="Documents/vDot/Projects" aria-label="Projects folder" />
+                                <button class="button" type="button" id="resetFolder">Reset</button>
+                                <button class="button" type="button" id="browseFolder">Browse</button>
+                            </div>
+                        </div>
+                        <div class="setting">
+                            <span>Application data</span>
+                            <button class="button" type="button" id="openAppData">Open folder</button>
+                        </div>
+
+                        <h3>Performance</h3>
+                        <label class="setting">
+                            <span>CPU threads</span>
+                            <span class="control">
+                                <input type="range" name="maxThreads" data-type="number" min="0" />
+                                <output id="threadsLabel"></output>
+                            </span>
+                        </label>
+                        <label class="setting">
+                            <span>Memory limit</span>
+                            <span class="control">
+                                <input type="range" name="maxMemoryMB" data-type="number" min="0" max="16384" step="512" />
+                                <output id="memoryLabel"></output>
+                            </span>
+                        </label>
+                        <label class="setting">
+                            <span>Thumbnail quality</span>
+                            <select class="field" name="thumbnailQuality">
+                                <option value="low">Low (fastest)</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </label>
+                        <label class="setting">
+                            <span>Hardware acceleration<small>Changes count from the next start</small></span>
+                            <input type="checkbox" name="hardwareAcceleration" />
+                        </label>
+                        <label class="setting">
+                            <span>Graphics card for AV1 and VP9<small>Reads these videos when exporting</small></span>
+                            <input type="checkbox" name="useGPU" />
+                        </label>
+                        <label class="setting" id="gpuSetting" hidden>
+                            <span>Graphics card</span>
+                            <select class="field" name="selectedGPU">
+                                <option value="auto">Automatic</option>
+                            </select>
+                        </label>
+                        <div class="setting">
+                            <span>Graphics card for vDot<small>Chosen in Windows</small></span>
+                            <button class="button" type="button" id="openGraphics">Windows settings</button>
+                        </div>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="button is-left" type="button" id="resetSettings">Reset to defaults</button>
+                        <button class="button" type="button" data-close>Cancel</button>
+                        <button class="button is-primary" value="ok">Save</button>
+                    </div>
+                </form>
+            </dialog>
+        </div>
+
+        <script src="./tauri-bridge.js"></script>
+        <script>
+            const $ = (id) => document.getElementById(id);
+
+            // ===== Dialogs =====
+            /** Resolves to true when the dialog is confirmed, false when it is closed in any other way. */
+            function ask(dialog) {
+                dialog.returnValue = "";
+                dialog.showModal();
+                return new Promise((resolve) => {
+                    dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true });
+                });
+            }
+            for (const dialog of document.querySelectorAll("dialog")) {
+                let pressed = null;
+                dialog.addEventListener("mousedown", (event) => (pressed = event.target));
+                dialog.addEventListener("click", (event) => {
+                    // The dialog itself is only hit outside of its form: on the backdrop.
+                    const isBackdrop = event.target === dialog && pressed === dialog;
+                    if (isBackdrop || event.target.closest("[data-close]")) dialog.close();
+                });
+            }
+            function showMessage(title, text, confirm) {
+                $("messageTitle").textContent = title;
+                $("messageText").textContent = text;
+                $("messageCancel").hidden = !confirm;
+                $("messageOk").textContent = confirm ?? "OK";
+                $("messageOk").className = confirm ? "button is-danger" : "button is-primary";
+                return ask($("message"));
+            }
+
+            // ===== Projects =====
+            let projects = [];
+
+            async function loadProjects() {
+                projects = await window.projectAPI.getRecentProjects();
+                renderProjects();
+            }
+
+            function formatLength(seconds) {
+                if (!seconds) return "Empty";
+                const total = Math.max(1, Math.round(seconds));
+                const pad = (value) => String(value).padStart(2, "0");
+                const [hours, minutes] = [Math.floor(total / 3600), Math.floor(total / 60) % 60];
+                return hours ? `${hours}:${pad(minutes)}:${pad(total % 60)}` : `${minutes}:${pad(total % 60)}`;
+            }
+
+            function formatDate(value) {
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return "";
+                const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86400000);
+                const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                if (days === 0) return `Today, ${time}`;
+                if (days === 1) return `Yesterday, ${time}`;
+                return date.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+            }
+
+            function element(tag, className, text) {
+                const node = document.createElement(tag);
+                node.className = className;
+                if (text !== undefined) node.textContent = text;
+                return node;
+            }
+            function icon(name) {
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttribute("href", `#icon-${name}`);
+                svg.append(use);
+                return svg;
+            }
+
+            function renderProjects() {
+                const query = $("search").value.trim().toLowerCase();
+                const shown = projects.filter((project) => (project.name ?? "").toLowerCase().includes(query));
+                // They arrive with the most recent first.
+                if ($("sort").value === "name") {
+                    shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+                }
+                $("projects").replaceChildren(
+                    ...shown.map((project) => {
+                        const open = element("button", "project-open");
+                        open.title = project.name;
+                        open.append(
+                            icon("film"),
+                            element("span", "project-name", project.name),
+                            element("span", "project-length", formatLength(project.duration)),
+                            element("span", "project-date", formatDate(project.lastModified)),
+                        );
+                        open.onclick = () => window.projectAPI.openProject(project.id);
+                        const remove = element("button", "icon-button");
+                        remove.title = "Delete project";
+                        remove.setAttribute("aria-label", `Delete ${project.name}`);
+                        remove.append(icon("trash"));
+                        remove.onclick = () => deleteProject(project);
+                        const row = element("li", "project");
+                        row.append(open, remove);
+                        return row;
+                    }),
+                );
+                const hasProjects = projects.length > 0;
+                $("projects").hidden = shown.length === 0;
+                $("empty").hidden = shown.length > 0;
+                $("emptyTitle").textContent = hasProjects ? "No matching projects" : "No projects yet";
+                $("emptyText").textContent = hasProjects
+                    ? "Try a different search."
+                    : "Create a new project or open a project file.";
+                $("searchField").hidden = $("sort").hidden = !hasProjects;
+            }
+
+            async function createProject() {
+                const input = $("projectName");
+                input.value = "";
+                if (!(await ask($("create")))) return;
+                await window.projectAPI.createProject({ name: input.value.trim() || "Untitled" });
+            }
+
+            async function deleteProject(project) {
+                const confirmed = await showMessage(
+                    `Delete “${project.name}”?`,
+                    "This cannot be undone. " +
+                        (project.hasMediaCopies
+                            ? "The copies of video and audio files inside the project folder are deleted too."
+                            : "Your video and audio files stay where they are."),
+                    "Delete",
+                );
+                if (!confirmed) return;
+                const isDeleted = await window.projectAPI.deleteProject(project.id);
+                await loadProjects();
+                if (!isDeleted) await showMessage("Delete project", "The project could not be deleted.");
+            }
+
+            $("search").oninput = renderProjects;
+            $("sort").onchange = renderProjects;
+            $("newButton").onclick = createProject;
+            $("openButton").onclick = () => window.projectAPI.openProjectFile();
+            $("closeWindow").onclick = () => window.projectAPI.closeProjectManager();
+            $("minimizeWindow").onclick = () => window.projectAPI.minimizeProjectManager();
+            $("maximizeWindow").onclick = () => window.projectAPI.maximizeProjectManager();
+
+            // ===== Settings (shared with the editor's settings store) =====
+            const DEFAULTS = {
+                maxThreads: 0,
+                maxMemoryMB: 0,
+                hardwareAcceleration: true,
+                useGPU: true,
+                selectedGPU: "auto",
+                thumbnailQuality: "low",
+                theme: "dark",
+                colorblindMode: "none",
+                layout: "rounded",
+                uiScale: 1,
+                audioOutputDeviceId: "",
+                customProjectsPath: "",
+            };
+            const settingsForm = $("settings").querySelector("form");
+            let settings = { ...DEFAULTS, ...readStoredSettings() };
+
+            function showAppearance(values) {
+                applyAppearance(values);
+                const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+                $("themeButton").title = `Switch to the ${next} theme`;
+                $("themeButton").setAttribute("aria-label", $("themeButton").title);
+                $("themeButton").querySelector("use").setAttribute("href", next === "light" ? "#icon-sun" : "#icon-moon");
+            }
+
+            function saveSettings(changes) {
+                // The editor keeps settings here that this page does not know.
+                settings = { ...DEFAULTS, ...readStoredSettings(), ...settings, ...changes };
+                localStorage.setItem("performance-settings", JSON.stringify({ state: settings, version: 0 }));
+                showAppearance(settings);
+                return window.appearanceAPI
+                    .set({ theme: settings.theme, layout: settings.layout })
+                    .catch((error) => console.error("Could not save the appearance:", error));
+            }
+
+            function fillSettings(values) {
+                for (const field of settingsForm.elements) {
+                    if (!field.name) continue;
+                    if (field.type === "checkbox") field.checked = values[field.name];
+                    else field.value = values[field.name];
+                }
+                updateLabels();
+            }
+
+            function readSettingsForm() {
+                const values = {};
+                for (const field of settingsForm.elements) {
+                    if (!field.name) continue;
+                    if (field.type === "checkbox") values[field.name] = field.checked;
+                    else values[field.name] = field.dataset.type === "number" ? Number(field.value) : field.value;
+                }
+                return values;
+            }
+
+            function updateLabels() {
+                const { maxThreads, maxMemoryMB } = readSettingsForm();
+                $("threadsLabel").textContent = maxThreads === 0 ? "Automatic" : maxThreads;
+                $("memoryLabel").textContent = maxMemoryMB === 0 ? "No limit" : `${maxMemoryMB / 1024} GB`;
+                for (const range of settingsForm.querySelectorAll('input[type="range"]')) {
+                    range.style.setProperty("--fill", `${(range.value / range.max) * 100}%`);
+                }
+                $("resetFolder").hidden = !settingsForm.elements.customProjectsPath.value;
+            }
+
+            async function listChoices() {
+                const { audioOutputDeviceId: audio, selectedGPU: gpu } = settingsForm.elements;
+                const add = (select, value, label) => {
+                    if (![...select.options].some((option) => option.value === value)) {
+                        select.add(new Option(label, value));
+                    }
+                };
+                try {
+                    for (const device of await navigator.mediaDevices.enumerateDevices()) {
+                        if (device.kind === "audiooutput" && device.deviceId && device.deviceId !== "default") {
+                            add(audio, device.deviceId, device.label || "Sound device");
+                        }
+                    }
+                    const { gpus = [] } = (await window.gpuAPI.getGPUInfo()) ?? {};
+                    for (const { id, name } of gpus) add(gpu, id, name);
+                    $("gpuSetting").hidden = gpus.length === 0;
+                    settings.selectedGPU = (await window.gpuAPI.getPreference())?.gpuId ?? "auto";
+                } catch (error) {
+                    console.error("Could not list the devices:", error);
+                }
+                // A device that is not connected right now must not be forgotten.
+                if (settings.audioOutputDeviceId) add(audio, settings.audioOutputDeviceId, "Not connected");
+                if (settings.selectedGPU) add(gpu, settings.selectedGPU, settings.selectedGPU);
+            }
+
+            async function editSettings() {
+                settingsForm.elements.maxThreads.max = navigator.hardwareConcurrency || 8;
+                await listChoices();
+                fillSettings(settings);
+                if (await ask($("settings"))) {
+                    const values = readSettingsForm();
+                    // Counts from the next start of the app.
+                    await window.gpuAPI
+                        .setPreference(
+                            { gpuId: values.selectedGPU },
+                            { hardwareAcceleration: values.hardwareAcceleration, useGpu: values.useGPU },
+                        )
+                        .catch(console.error);
+                    await saveSettings(values);
+                } else {
+                    showAppearance(settings);
+                }
+            }
+
+            settingsForm.addEventListener("input", () => {
+                updateLabels();
+                // The size would move the dialog under the pointer, so it waits for Save.
+                showAppearance({ ...readSettingsForm(), uiScale: settings.uiScale });
+            });
+            $("settingsButton").onclick = editSettings;
+            $("supportButton").onclick = () => window.electron.openSupportPage().catch(console.error);
+            $("themeButton").onclick = () =>
+                saveSettings({ theme: document.body.dataset.theme === "dark" ? "light" : "dark" });
+            $("resetSettings").onclick = () => {
+                fillSettings(DEFAULTS);
+                showAppearance({ ...DEFAULTS, uiScale: settings.uiScale });
+            };
+            $("resetFolder").onclick = () => {
+                settingsForm.elements.customProjectsPath.value = "";
+                updateLabels();
+            };
+            $("browseFolder").onclick = async () => {
+                const [folder] = await window.electron.showOpenDialog({
+                    title: "Choose the projects folder",
+                    properties: ["openDirectory"],
+                });
+                if (folder) settingsForm.elements.customProjectsPath.value = folder;
+                updateLabels();
+            };
+            $("openAppData").onclick = async () =>
+                window.electron.openPath(await window.electron.getAppDataPath());
+            $("openGraphics").onclick = () => window.gpuAPI.openWindowsSettings();
+
+            // The theme and corners are also stored outside of the browser and count there.
+            showAppearance(settings);
+            window.appearanceAPI
+                .get()
+                .then(({ theme, layout }) => {
+                    settings = { ...settings, theme, layout };
+                    showAppearance(settings);
+                })
+                .catch((error) => console.error("Could not read the appearance:", error));
+            loadProjects()
+                .catch((error) => {
+                    console.error("Could not list the projects:", error);
+                    renderProjects();
+                })
+                // Returns when the splash screen has made way for this window.
+                .then(() => window.mainWindowAPI.ready())
+                .then(() => {
+                    // The introduction ends with "Create a project".
+                    if (!new URLSearchParams(location.search).has("new")) return;
+                    history.replaceState(null, "", location.pathname);
+                    return createProject();
+                })
+                .catch(console.error);
+        </script>
+    </body>
+</html>
