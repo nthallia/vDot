@@ -1,0 +1,29 @@
+# Rust
+**/target/
+**/*.rs.bk
+*.pdb
+
+# Built and staged by the build
+/dist/
+/frontend/dist/
+/frontend/src-tauri/gen/schemas/
+/frontend/src-tauri/runtime/
+
+# Node
+node_modules/
+*.log
+
+# Installers and programs
+*.exe
+*.msi
+*.zip
+
+# Environment
+.env
+.env.*
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
